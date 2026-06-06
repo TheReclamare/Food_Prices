@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farm Gate to Checkout — Canada, 2017–2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f5ef; --card:#ffffff; --line:rgba(28,24,16,.14); --line2:rgba(28,24,16,.08);
+    --text:#1d1a14; --muted:#6b6457; --faint:#928a78; --farm:#2e7d32; --gold:#9a6a12;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--text);font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.6}
+  .wrap{max-width:900px;margin:0 auto;padding:46px 22px 80px}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:16px}
+  h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:clamp(32px,5.5vw,52px);line-height:1.05;letter-spacing:-.01em}
+  .sub{font-size:clamp(15px,2vw,17px);color:var(--muted);max-width:60ch;margin:12px 0 36px}
+  .seg-label{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);font-weight:600;margin:0 0 11px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+  button.pill{font:500 14px/1 "IBM Plex Sans",system-ui,sans-serif;color:var(--text);background:var(--card);
+    border:1px solid var(--line);border-radius:999px;padding:9px 15px;cursor:pointer;transition:.14s;display:inline-flex;align-items:center;gap:8px}
+  button.pill:hover{border-color:var(--muted)}
+  button.pill .dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--faint)}
+  button.pill.farm.on{background:#eef5ec;border-color:var(--farm);color:var(--farm);font-weight:600}
+  button.pill.on{font-weight:600}
+  button.pill.view.on{background:#f0ece1;border-color:var(--gold);color:var(--gold);font-weight:600}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 16px;margin-bottom:8px}
+  .chart-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .chart-head h2{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:21px}
+  .views{display:flex;flex-wrap:wrap;gap:6px}
+  .views .pill{padding:6px 12px;font-size:13px}
+  #chart{width:100%}
+  .key{font-size:13px;color:var(--muted);margin:14px 2px 0;display:flex;align-items:center;gap:8px}
+  .key i{width:18px;height:3px;border-radius:2px;background:var(--farm);display:inline-block;flex:none}
+  footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line2);font-size:12.5px;color:var(--faint);line-height:1.7}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .fade{opacity:0;transform:translateY(9px);animation:rise .55s cubic-bezier(.2,.7,.2,1) forwards}
+  @media(prefers-reduced-motion:reduce){.fade{opacity:1;transform:none;animation:none}}
+  .d1{animation-delay:.04s}.d2{animation-delay:.1s}.d3{animation-delay:.16s}.d4{animation-delay:.22s}
+  @media(max-width:560px){.wrap{padding:34px 15px 60px}.panel{padding:16px 14px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow fade d1">Open Data · Plain Language</div>
+  <h1 class="fade d1">Farm Gate to Checkout</h1>
+  <p class="sub fade d2">How a farmer's price and the store price have changed since 2017. Choose a farm-gate product, then add the store products it becomes to compare them on one chart.</p>
+
+  <div class="fade d3">
+    <p class="seg-label">1 · Farm-gate prices</p>
+    <div class="btns" id="cat"></div>
+  </div>
+
+  <div class="panel fade d3">
+    <div class="chart-head">
+      <h2>Price since 2017</h2>
+      <div class="views" id="view"></div>
+    </div>
+    <div id="chart"></div>
+    <div class="key"><i></i><span id="keytext"></span></div>
+  </div>
+
+  <div class="fade d4" style="margin-top:24px">
+    <p class="seg-label">2 · Store products — tap to compare</p>
+    <div class="btns" id="prod"></div>
+  </div>
+
+  <footer>
+    Farm-gate prices: Statistics Canada Table 32-10-0077. Retail prices: Table 18-10-0245. Inflation: all-items Consumer Price Index, Table 18-10-0004. Income: median after-tax income of families and unattached individuals, Canadian Income Survey (latest year 2024). Calendar-year averages, indexed to 2017. Price and after-inflation views run to 2025; the income view runs to 2024. Figures as published, in Canadian dollars.
+  </footer>
+</div>
+
+<script>
+const DATA={"years":[2017,2018,2019,2020,2021,2022,2023,2024,2025],"fam":{"Milk":{"farmName":"Raw milk","retail":[{"name":"Milk, 1 L","idx":[100,103.2,106.9,110.2,113.6,121.2,127.7,128.9,132.7]},{"name":"Milk, 2 L","idx":[100,101.6,103.7,107.5,110.9,118.5,125.7,129.3,133.2]},{"name":"Milk, 4 L","idx":[100,101.2,102,104.2,107.2,118.1,124.9,127.9,132.1]},{"name":"Cream, 1 L","idx":[100,104.2,107.4,110.5,114.2,123,133.2,133.4,137.6]},{"name":"Butter, 454 g","idx":[100,97.3,98.8,106.7,115.8,133.6,147.4,142.1,139.4]},{"name":"Cheese, 500 g","idx":[100,99.5,101.6,105.6,107.8,114.3,116.1,117.5,119.2]},{"name":"Yogurt, 500 g","idx":[100,99.5,101.7,103.2,107,115.5,124.3,133.2,140.5]}],"farmIdx":[100,98.5,103.3,104,105.8,118,121.1,124.3,125.4]},"Cattle":{"farmName":"Cattle (slaughter)","retail":[{"name":"Beef stewing","idx":[100,97.3,102.6,113.8,116.8,132.8,134.6,140.7,158.2]},{"name":"Beef striploin","idx":[100,91.4,90.4,104.4,114.1,117.9,123.8,128.9,145.7]},{"name":"Beef top sirloin","idx":[100,100.9,105.1,111.2,116.1,129.7,150.7,153.7,181.3]},{"name":"Beef rib","idx":[100,100.8,106.4,114.3,128,134.3,141.7,153.2,164.8]},{"name":"Ground beef","idx":[100,96.7,97.6,105.8,102.7,111.6,119.4,133.3,155.5]}],"farmIdx":[100,94,93.7,93.5,101.7,118.6,147.6,168.8,206.2]},"Hogs":{"farmName":"Hogs","retail":[{"name":"Pork loin","idx":[100,98.8,105.2,109.4,113.2,113.1,114.6,116.4,118.3]},{"name":"Pork rib","idx":[100,101.4,106,121.6,136.4,135.6,113.2,110.3,116.1]},{"name":"Pork shoulder","idx":[100,95.8,109,93.1,103.1,110.9,121.5,133.9,142.2]},{"name":"Bacon, 500 g","idx":[100,103.5,104.8,105.8,119.4,129.3,122,116.6,129.1]},{"name":"Wieners, 400 g","idx":[100,100.4,105.6,115.7,122.9,131.3,130.2,131.6,137.6]}],"farmIdx":[100,94.4,100.7,95.4,121.6,129,117,122.2,124.3]},"Chicken":{"farmName":"Chickens (liveweight)","retail":[{"name":"Whole chicken","idx":[100,99.2,97.8,101.9,106,109,115.1,110.7,117.6]},{"name":"Chicken breasts","idx":[100,100,99.8,104.3,108.5,122.7,120.7,112,120.3]},{"name":"Chicken thigh","idx":[100,100.2,102.6,105.9,109.7,125.2,136.7,125.9,134.4]},{"name":"Drumsticks","idx":[100,101.6,101.9,104.2,105.7,110.5,110.8,111,114.3]}],"farmIdx":[100,101.3,103.4,105.8,119.8,133.8,139.8,137.2,137.1]},"Eggs":{"farmName":"Eggs (farm)","retail":[{"name":"Eggs, dozen","idx":[100,105.5,109.4,119.7,128.7,137.9,145.1,147.9,156.4]}],"farmIdx":[100,103.8,107,109.4,118.4,131.8,140.9,141.4,141.9]},"Wheat":{"farmName":"Wheat","retail":[{"name":"White bread","idx":[100,98.8,101,104.5,105.7,119.8,126.3,121,122.7]},{"name":"Flour, 2.5 kg","idx":[100,102,101.9,106.6,105,118.4,124.8,111.9,114.3]},{"name":"Pasta, 500 g","idx":[100,99,101.6,105.9,110.3,134.2,147.4,133.3,137.3]},{"name":"Crackers","idx":[100,101.4,102.7,102.3,102.9,113.1,122.2,120.4,122.3]}],"farmIdx":[100,105.3,106.3,109.5,138.6,177.1,162.3,135.7,127.7]},"Potatoes":{"farmName":"Fresh potatoes","retail":[{"name":"Potatoes, /kg","idx":[100,113.4,127.3,130.9,134.3,145.4,159.5,155.7,156.7]},{"name":"Potatoes, 4.54 kg bag","idx":[100,100.8,110.4,108.4,108,112.5,124.6,124.9,119]},{"name":"Frozen fries","idx":[100,101.8,108.1,110.4,117.8,129.5,150.8,166.9,168.9]}],"farmIdx":[100,103.5,111.7,113.5,116.1,121.8,130.9,134.3,135.2]}}};
+const CPI=[100,102.3,104.29,105.06,108.59,115.95,120.48,123.39,125.92];
+const INC=[100,100.32,100.81,107.92,110.5,113.89,119.87,121.97,null];
+const PAL=["#c2410c","#1d4ed8","#7c3aed","#a16207","#be185d","#0f766e","#4b5563","#b91c1c"];
+const FARM="#2e7d32";
+const VIEWS=[["nom","Price"],["real","After inflation"],["aff","vs median income"]];
+const KEY={nom:"Green line = farm-gate price. Each line shows its change since 2017.",real:"Adjusted for inflation. Below 0 = cheaper than 2017 once inflation is counted.",aff:"Measured against median household income. Above 0 = a bigger share of a paycheque than 2017 (to 2024)."};
+let curK="Cattle", curV="nom", active={0:true};
+
+function tf(idx,view){return idx.map((x,i)=>{if(x==null)return null;if(view==="nom")return x-100;if(view==="real")return x/CPI[i]*100-100;if(INC[i]==null)return null;return x/INC[i]*100-100;});}
+function niceStep(range){const raw=range/6,pow=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/pow;let s=n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10;return s*pow;}
+
+const catEl=document.getElementById("cat"),prodEl=document.getElementById("prod"),viewEl=document.getElementById("view");
+Object.keys(DATA.fam).forEach(k=>{const b=document.createElement("button");b.className="pill farm";b.textContent=k;b.onclick=()=>{curK=k;active={0:true};render();};catEl.appendChild(b);});
+VIEWS.forEach(([v,lab])=>{const b=document.createElement("button");b.className="pill view";b.dataset.v=v;b.textContent=lab;b.onclick=()=>{curV=v;render();};viewEl.appendChild(b);});
+
+function render(){
+  const d=DATA.fam[curK];
+  [...catEl.children].forEach(b=>b.classList.toggle("on",b.textContent===curK));
+  [...viewEl.children].forEach(b=>b.classList.toggle("on",b.dataset.v===curV));
+  prodEl.innerHTML="";
+  d.retail.forEach((r,i)=>{const col=PAL[i%PAL.length],on=!!active[i];const b=document.createElement("button");
+    b.className="pill"+(on?" on":"");
+    b.style.borderColor=on?col:""; b.style.background=on?col+"1a":""; b.style.color=on?col:"";
+    b.innerHTML='<span class="dot" style="background:'+col+'"></span>'+r.name;
+    b.onclick=()=>{active[i]=!active[i];render();};prodEl.appendChild(b);});
+  document.getElementById("keytext").textContent=KEY[curV];
+  draw();
+}
+function draw(){
+  const d=DATA.fam[curK];
+  const lines=[{name:d.farmName+" (farm gate)",color:FARM,w:3.5,data:tf(d.farmIdx,curV)}];
+  d.retail.forEach((r,i)=>{if(active[i])lines.push({name:r.name,color:PAL[i%PAL.length],w:2.6,data:tf(r.idx,curV)});});
+  const years=DATA.years,n=years.length;
+  let vals=[0];lines.forEach(l=>l.data.forEach(v=>{if(v!=null)vals.push(v);}));
+  let rmn=Math.min(...vals),rmx=Math.max(...vals);
+  const step=niceStep(Math.max(rmx-rmn,10));
+  let mn=Math.floor(rmn/step)*step,mx=Math.ceil(rmx/step)*step; if(mn===mx)mx=mn+step;
+  const W=720,H=360,padL=48,padR=16,padT=14,padB=30,pw=W-padL-padR,ph=H-padT-padB;
+  const X=i=>padL+i*pw/(n-1), Y=v=>padT+(mx-v)/(mx-mn)*ph;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" font-family="IBM Plex Sans, system-ui, sans-serif">';
+  for(let g=mn;g<=mx+1e-6;g+=step){const y=Y(g),z=Math.abs(g)<1e-6;
+    s+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="'+(z?"rgba(28,24,16,.34)":"rgba(28,24,16,.08)")+'" stroke-width="1"/>';
+    s+='<text x="'+(padL-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="#6b6457">'+(g>0?"+":"")+Math.round(g)+'%</text>';}
+  years.forEach((yr,i)=>{s+='<text x="'+X(i)+'" y="'+(H-9)+'" text-anchor="middle" font-size="12" fill="#6b6457">'+yr+'</text>';});
+  lines.forEach(l=>{let dp="",st=false;
+    l.data.forEach((v,i)=>{if(v==null){st=false;return;}dp+=(st?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)+" ";st=true;});
+    s+='<path d="'+dp+'" fill="none" stroke="'+l.color+'" stroke-width="'+l.w+'" stroke-linejoin="round" stroke-linecap="round"/>';
+    l.data.forEach((v,i)=>{if(v==null)return;
+      s+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="2.6" fill="'+l.color+'"/>';
+      s+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="9" fill="transparent"><title>'+l.name+" · "+years[i]+": "+(v>=0?"+":"\u2212")+Math.abs(Math.round(v))+'% vs 2017</title></circle>';});});
+  s+='</svg>';
+  document.getElementById("chart").innerHTML=s;
+}
+render();
+</script>
+</body>
+</html>
